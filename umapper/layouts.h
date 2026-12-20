@@ -36,11 +36,26 @@ typedef uint8_t modifier_set;
 #define MOD7_MASK 0x40
 #define MOD8_MASK 0x80
 
+// Mapping flags
+// The output key is released as soon as it is pressed, so the host does not
+// auto-repeat it (totalmapper's "repeat": "Disabled").
+#define MAPPING_NO_REPEAT 0x01
+
 struct mapping {
   modifier_set from_modifiers;
   modifier_set from_absorbing_modifiers;
+  // Modifiers that must be fresh for this mapping to apply: since each went
+  // down, no keys may have been pressed other than the mapping's own
+  // modifiers and its trigger key (totalmapper's "requires_fresh").
+  modifier_set requires_fresh_modifiers;
   modifier_set to_modifiers;
   key_code to_action;
+  uint8_t flags;
+  // Keys that, pressed right after this mapping, are exempt from its
+  // absorbing (totalmapper's "absorbing": {"except_next": ...}). They are
+  // layout->except_next_keys[except_next_start .. except_next_start+except_next_count].
+  uint16_t except_next_start;
+  uint8_t except_next_count;
 };
 
 enum key_style {
@@ -71,6 +86,8 @@ struct layout {
   int num_keys;
   struct mapping const __flash *mappings;
   struct key_definition const __flash *key_definitions;
+  // May be null if no mapping has except_next keys
+  key_code const __flash *except_next_keys;
 };
 
 #ifdef __cplusplus
