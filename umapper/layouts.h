@@ -1,8 +1,10 @@
 
 #pragma once
 
-// On AVR, __flash places data in flash memory. On ARM, const is sufficient.
-#ifndef __flash
+// On AVR, __flash is a GCC named address space (GNU C only) that keeps the
+// layout tables in flash instead of copying them into RAM. On ARM, and for
+// the tests on the host, const is enough.
+#if !defined(__AVR__) && !defined(__flash)
 #define __flash
 #endif
 

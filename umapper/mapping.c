@@ -206,7 +206,7 @@ static void do_press(struct layout const *layout, struct state *state, key_code 
   }
 }
 
-static void remove_action_mapping(struct state *state, key_code k, struct umapper_action_key const *action_key, event_callback_t *cb, void *data) {
+static void remove_action_mapping(struct state *state, key_code k, struct umapper_action_key const __flash *action_key, event_callback_t *cb, void *data) {
   if (state->has_pressed_action_key) {
     if (state->pressed_action_key.trigger == k) {
       if (!state->pressed_action_key.action_released) {
@@ -218,7 +218,7 @@ static void remove_action_mapping(struct state *state, key_code k, struct umappe
   }
 }
 
-static void remove_modifier(struct state *state, key_code k, struct modifier_key const *modifier_key, event_callback_t *cb, void *data) {
+static void remove_modifier(struct state *state, key_code k, struct modifier_key const __flash *modifier_key, event_callback_t *cb, void *data) {
   for (uint8_t i=0; i<state->num_pressed_modifiers; i++) {
     if (state->pressed_modifiers[i].input_key == k) {
       for (uint8_t j=i+1; j<state->num_pressed_modifiers; j++) {
@@ -282,7 +282,7 @@ static void newly_release(struct layout const *layout, struct state *state, key_
     cb(data, RELEASED, k);
   }
   else if (layout->key_definitions[k].style == action_key_style) {
-    struct umapper_action_key const *action_key = &layout->key_definitions[k].action_key;
+    struct umapper_action_key const __flash *action_key = &layout->key_definitions[k].action_key;
     remove_action_mapping(state, k, action_key, cb, data);
   }
   else if (layout->key_definitions[k].style == modifier_key_style) {
